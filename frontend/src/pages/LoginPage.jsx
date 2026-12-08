@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiRequest } from '../api/api';
+import TiltSurface from '../components/TiltSurface';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
@@ -52,19 +53,56 @@ export default function LoginPage() {
   };
 
   return (
-    <section className="auth-container">
-      <div className="panel auth-panel">
-        <div className="auth-header">
-          <p className="eyebrow">MediSlot Clinic Portal</p>
-          <h1>{mode === 'login' ? 'Sign in to MediSlot' : 'Patient Registration'}</h1>
+    <section className="auth-stage">
+      <div className="hero-showcase">
+        <p className="eyebrow">Next-Gen Spatial Clinic Platform</p>
+        <h1 className="hero-title">
+          Precision scheduling, zero double-booked slots.
+        </h1>
+        <p className="muted" style={{ maxWidth: '50ch' }}>
+          MediSlot unifies real-time doctor availability caching, conflict-safe slot
+          reservation, and instant video consultation pricing in one modern workspace.
+        </p>
+
+        <div className="hero-cube-scene">
+          <div className="holo-card">
+            <div className="holo-top">
+              <span className="holo-badge">MediSlot Core v1</span>
+              <span className="holo-pulse">
+                <span className="pulse-dot" />
+                Live Queue Sync
+              </span>
+            </div>
+            <div className="holo-metrics">
+              <div className="metric-chip">
+                <strong>20% OFF</strong>
+                <span>Video Visits</span>
+              </div>
+              <div className="metric-chip">
+                <strong>60s TTL</strong>
+                <span>Edge Cache</span>
+              </div>
+              <div className="metric-chip">
+                <strong>Async</strong>
+                <span>SMS Events</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <TiltSurface className="panel auth-panel" intensity={6}>
+        <div className="auth-header z-lift-sm">
+          <p className="eyebrow">Portal Access</p>
+          <h2>{mode === 'login' ? 'Sign in to MediSlot' : 'Patient Registration'}</h2>
           <p className="muted">
             {mode === 'login'
-              ? 'Book appointments, check visit status, and manage clinic slots.'
+              ? 'Manage your consultations, live queue status, and bookings.'
               : 'Create a patient account to book in-person or video consultations.'}
           </p>
         </div>
 
-        <div className="tab-row">
+        <div className="tab-row z-lift-sm">
           <button
             type="button"
             className={mode === 'login' ? 'tab-btn active' : 'tab-btn'}
@@ -87,9 +125,9 @@ export default function LoginPage() {
           </button>
         </div>
 
-        {error && <div className="alert error">{error}</div>}
+        {error && <div className="alert error z-lift-sm">{error}</div>}
 
-        <form onSubmit={handleSubmit} className="form-stack">
+        <form onSubmit={handleSubmit} className="form-stack z-lift-sm">
           {mode === 'register' && (
             <>
               <label className="field">
@@ -144,11 +182,11 @@ export default function LoginPage() {
             {submitting
               ? 'Please wait…'
               : mode === 'login'
-                ? 'Login'
+                ? 'Enter Workspace'
                 : 'Create Account'}
           </button>
         </form>
-      </div>
+      </TiltSurface>
     </section>
   );
 }

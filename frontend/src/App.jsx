@@ -14,6 +14,11 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <div className="app-shell">
+          <div className="spatial-bg" aria-hidden="true">
+            <div className="orb orb-1" />
+            <div className="orb orb-2" />
+            <div className="spatial-grid" />
+          </div>
           <NavBar />
           <main className="main-content">
             <Routes>

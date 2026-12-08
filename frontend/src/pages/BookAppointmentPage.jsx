@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiRequest } from '../api/api';
+import TiltSurface from '../components/TiltSurface';
 import { useAuth } from '../context/AuthContext';
 
 const TIME_SLOTS = [
@@ -110,104 +111,155 @@ export default function BookAppointmentPage() {
     <section className="page-container">
       <div className="page-header">
         <div>
-          <p className="eyebrow">Patient Booking</p>
+          <p className="eyebrow">Patient Booking Console</p>
           <h1>Book an Appointment</h1>
           <p className="muted">
-            Select a doctor, date, slot, and visit mode. Video consultations receive a 20% fee discount.
+            Select a specialist, date, slot, and visit mode. Video visits automatically apply the 20% discount.
           </p>
         </div>
       </div>
 
-      <div className="panel form-panel">
-        {loadingDoctors ? (
-          <div className="loading-state">Loading available doctors…</div>
-        ) : (
-          <form onSubmit={handleSubmit} className="form-stack">
-            {error && <div className="alert error">{error}</div>}
-            {confirmedNo && (
-              <div className="alert success">
-                Appointment confirmed! Your Appointment No is{' '}
-                <strong>{confirmedNo}</strong>.
-              </div>
-            )}
-
-            <label className="field">
-              <span>Doctor</span>
-              <select
-                required
-                value={doctorId}
-                onChange={(e) => setDoctorId(e.target.value)}
-              >
-                <option value="" disabled>
-                  Select a doctor
-                </option>
-                {doctors.map((doc) => (
-                  <option key={doc._id} value={doc._id}>
-                    {doc.name} — {doc.specialization} (₹{doc.consultationFee})
-                    {!doc.isAvailable ? ' [Unavailable]' : ''}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <div className="form-grid">
-              <label className="field">
-                <span>Date</span>
-                <input
-                  type="date"
-                  required
-                  min={getTodayDateInput()}
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                />
-              </label>
+      {loadingDoctors ? (
+        <div className="loading-state">Loading available doctors…</div>
+      ) : (
+        <div className="book-layout">
+          <TiltSurface className="panel" intensity={5}>
+            <form onSubmit={handleSubmit} className="form-stack z-lift-sm">
+              {error && <div className="alert error">{error}</div>}
+              {confirmedNo && (
+                <div className="alert success">
+                  Appointment confirmed! Your Appointment No is{' '}
+                  <strong>{confirmedNo}</strong>.
+                </div>
+              )}
 
               <label className="field">
-                <span>Time Slot</span>
+                <span>Doctor</span>
                 <select
                   required
-                  value={timeSlot}
-                  onChange={(e) => setTimeSlot(e.target.value)}
+                  value={doctorId}
+                  onChange={(e) => setDoctorId(e.target.value)}
                 >
-                  {TIME_SLOTS.map((slot) => (
-                    <option key={slot} value={slot}>
-                      {slot}
+                  <option value="" disabled>
+                    Select a doctor
+                  </option>
+                  {doctors.map((doc) => (
+                    <option key={doc._id} value={doc._id}>
+                      {doc.name} — {doc.specialization} (₹{doc.consultationFee})
+                      {!doc.isAvailable ? ' [Unavailable]' : ''}
                     </option>
                   ))}
                 </select>
               </label>
-            </div>
 
-            <label className="field">
-              <span>Visit Type</span>
-              <select
-                value={visitType}
-                onChange={(e) => setVisitType(e.target.value)}
+              <div className="form-grid">
+                <label className="field">
+                  <span>Date</span>
+                  <input
+                    type="date"
+                    required
+                    min={getTodayDateInput()}
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                  />
+                </label>
+
+                <label className="field">
+                  <span>Visit Type</span>
+                  <select
+                    value={visitType}
+                    onChange={(e) => setVisitType(e.target.value)}
+                  >
+                    <option value="in-person">in-person</option>
+                    <option value="video">video</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="field">
+                <span>Time Slot</span>
+                <div className="slot-pills">
+                  {TIME_SLOTS.map((slot) => (
+                    <button
+                      key={slot}
+                      type="button"
+                      className={
+                        timeSlot === slot ? 'slot-pill-btn selected' : 'slot-pill-btn'
+                      }
+                      onClick={() => setTimeSlot(slot)}
+                    >
+                      {slot}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="fee-banner">
+                <span>
+                  Payable fee:{' '}
+                  <strong>₹{payableFee !== null ? payableFee : '—'}</strong>
+                </span>
+                {visitType === 'video' && payableFee !== null && (
+                  <span className="fee-note">80% video consultation rate applied</span>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                className="btn-primary"
+                disabled={submitting || !doctorId}
               >
-                <option value="in-person">in-person</option>
-                <option value="video">video</option>
-              </select>
-            </label>
+                {submitting ? 'Booking slot…' : 'Confirm Appointment'}
+              </button>
+            </form>
+          </TiltSurface>
 
-            <div className="fee-banner">
-              <span>
-                Payable fee: <strong>₹{payableFee !== null ? payableFee : '—'}</strong>
-              </span>
-              {visitType === 'video' && payableFee !== null && (
-                <span className="fee-note">80% video consultation rate applied</span>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              className="btn-primary"
-              disabled={submitting || !doctorId}
-            >
-              {submitting ? 'Booking slot…' : 'Confirm Appointment'}
-            </button>
-          </form>
-        )}
-      </div>
+          <div className="preview-card-stack">
+            <TiltSurface className="panel" intensity={8}>
+              <div className="z-lift-sm">
+                <p className="eyebrow">Live Pass Preview</p>
+                <h2>Consultation Summary</h2>
+                <div style={{ marginTop: '1rem' }}>
+                  <div className="summary-row">
+                    <span>Specialist</span>
+                    <strong>{selectedDoctor?.name || '—'}</strong>
+                  </div>
+                  <div className="summary-row">
+                    <span>Department</span>
+                    <strong>{selectedDoctor?.specialization || '—'}</strong>
+                  </div>
+                  <div className="summary-row">
+                    <span>Availability</span>
+                    <strong>
+                      {selectedDoctor
+                        ? selectedDoctor.isAvailable
+                          ? 'Available'
+                          : 'Unavailable'
+                        : '—'}
+                    </strong>
+                  </div>
+                  <div className="summary-row">
+                    <span>Schedule</span>
+                    <strong>
+                      {date} · {timeSlot}
+                    </strong>
+                  </div>
+                  <div className="summary-row">
+                    <span>Mode</span>
+                    <strong>{visitType}</strong>
+                  </div>
+                  <div className="summary-row" style={{ borderBottom: 'none' }}>
+                    <span>Payable</span>
+                    <strong style={{ color: '#2dd4bf', fontSize: '1.15rem' }}>
+                      ₹{payableFee !== null ? payableFee : '—'}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+            </TiltSurface>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

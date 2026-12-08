@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../api/api';
+import TiltSurface from '../components/TiltSurface';
 import { useAuth } from '../context/AuthContext';
 
 const WORKFLOW_STEPS = ['booked', 'checked-in', 'in-consultation', 'completed'];
@@ -75,6 +76,11 @@ export default function DoctorPanel() {
     );
   };
 
+  const activeQueueCount = appointments.filter(
+    (a) => a.status !== 'completed' && a.status !== 'cancelled'
+  ).length;
+  const availableDoctorsCount = doctors.filter((d) => d.isAvailable).length;
+
   return (
     <section className="page-container">
       <div className="page-header">
@@ -87,71 +93,100 @@ export default function DoctorPanel() {
         </div>
       </div>
 
-      {feedback && <div className="alert info">{feedback}</div>}
-
-      <div className="panel" style={{ marginBottom: '1.5rem' }}>
-        <h2>Visit Status Updates Workspace</h2>
-        <p className="muted" style={{ marginBottom: '1rem' }}>
-          Forward-only clinical workflow placeholder and live queue controls:{' '}
-          {WORKFLOW_STEPS.join(' → ')}.
-        </p>
-
-        {loading ? (
-          <div className="loading-state">Loading clinic queue…</div>
-        ) : appointments.length === 0 ? (
-          <p className="muted">
-            No patient visits queued yet. Status progression controls appear here when appointments are booked.
-          </p>
-        ) : (
-          <div className="doctor-table-wrap">
-            <table className="doctor-table">
-              <thead>
-                <tr>
-                  <th>Appt No</th>
-                  <th>Patient</th>
-                  <th>Doctor</th>
-                  <th>Slot</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {appointments.map((appt) => {
-                  const canAdvance =
-                    appt.status !== 'completed' && appt.status !== 'cancelled';
-                  return (
-                    <tr key={appt._id}>
-                      <td>{appt.appointmentNo}</td>
-                      <td>{appt.patientId?.name || 'Patient'}</td>
-                      <td>{appt.doctorId?.name || 'Doctor'}</td>
-                      <td>{appt.timeSlot}</td>
-                      <td>{appt.status}</td>
-                      <td>
-                        <button
-                          type="button"
-                          className="btn-secondary"
-                          disabled={!canAdvance}
-                          onClick={() => handleAdvanceStatus(appt._id)}
-                        >
-                          {canAdvance ? 'Advance Status' : 'Finalized'}
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
+      <div className="stats-grid">
+        <TiltSurface className="stat-card" intensity={7}>
+          <span>Total Appointments</span>
+          <strong>{appointments.length}</strong>
+        </TiltSurface>
+        <TiltSurface className="stat-card" intensity={7}>
+          <span>Active Visit Queue</span>
+          <strong style={{ color: '#2dd4bf' }}>{activeQueueCount}</strong>
+        </TiltSurface>
+        <TiltSurface className="stat-card" intensity={7}>
+          <span>Available Doctors</span>
+          <strong style={{ color: '#38bdf8' }}>
+            {availableDoctorsCount} / {doctors.length}
+          </strong>
+        </TiltSurface>
       </div>
 
-      <div className="panel">
+      {feedback && <div className="alert info">{feedback}</div>}
+
+      <TiltSurface className="panel" intensity={3}>
+        <div style={{ marginBottom: '1.5rem' }} className="z-lift-sm">
+          <h2>Visit Status Updates Workspace</h2>
+          <p className="muted" style={{ marginBottom: '1rem' }}>
+            Forward-only clinical workflow placeholder and live queue controls:{' '}
+            {WORKFLOW_STEPS.join(' → ')}.
+          </p>
+
+          {loading ? (
+            <div className="loading-state">Loading clinic queue…</div>
+          ) : appointments.length === 0 ? (
+            <p className="muted">
+              No patient visits queued yet. Status progression controls appear here when appointments are booked.
+            </p>
+          ) : (
+            <div className="doctor-table-wrap">
+              <table className="doctor-table">
+                <thead>
+                  <tr>
+                    <th>Appt No</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Slot</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {appointments.map((appt) => {
+                    const canAdvance =
+                      appt.status !== 'completed' && appt.status !== 'cancelled';
+                    return (
+                      <tr key={appt._id}>
+                        <td style={{ fontFamily: 'monospace', color: '#38bdf8' }}>
+                          {appt.appointmentNo}
+                        </td>
+                        <td>{appt.patientId?.name || 'Patient'}</td>
+                        <td>{appt.doctorId?.name || 'Doctor'}</td>
+                        <td>{appt.timeSlot}</td>
+                        <td style={{ textTransform: 'capitalize', fontWeight: 600 }}>
+                          {appt.status}
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            disabled={!canAdvance}
+                            onClick={() => handleAdvanceStatus(appt._id)}
+                          >
+                            {canAdvance ? 'Advance Status' : 'Finalized'}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </TiltSurface>
+
+      <div className="panel" style={{ marginTop: '1.5rem' }}>
         <h2>Doctor Availability (Cache Invalidation)</h2>
+        <p className="muted" style={{ marginBottom: '1rem' }}>
+          Toggling availability clears the Redis/node-cache key so the next doctor fetch refreshes from MongoDB.
+        </p>
         <div className="doctor-availability-list">
           {doctors.map((doc) => (
             <div key={doc._id} className="availability-row">
               <div>
-                <strong>{doc.name}</strong> — {doc.specialization} (₹{doc.consultationFee})
+                <strong>{doc.name}</strong>
+                <div className="muted" style={{ fontSize: '0.82rem' }}>
+                  {doc.specialization} · ₹{doc.consultationFee}
+                </div>
               </div>
               <button
                 type="button"

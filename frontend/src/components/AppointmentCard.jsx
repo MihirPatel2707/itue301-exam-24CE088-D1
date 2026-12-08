@@ -1,9 +1,31 @@
+import TiltSurface from './TiltSurface';
+
 const STATUS_COLOR_MAP = {
-  booked: { background: '#dbeafe', color: '#1d4ed8', borderColor: '#93c5fd' },
-  'checked-in': { background: '#ccfbf1', color: '#0f766e', borderColor: '#5eead4' },
-  'in-consultation': { background: '#ffedd5', color: '#c2410c', borderColor: '#fdba74' },
-  completed: { background: '#dcfce7', color: '#15803d', borderColor: '#86efac' },
-  cancelled: { background: '#f1f5f9', color: '#475569', borderColor: '#cbd5e1' },
+  booked: {
+    background: 'rgba(59, 130, 246, 0.2)',
+    color: '#93c5fd',
+    borderColor: 'rgba(96, 165, 250, 0.45)',
+  },
+  'checked-in': {
+    background: 'rgba(20, 184, 166, 0.2)',
+    color: '#5eead4',
+    borderColor: 'rgba(45, 212, 191, 0.45)',
+  },
+  'in-consultation': {
+    background: 'rgba(249, 115, 22, 0.2)',
+    color: '#fdba74',
+    borderColor: 'rgba(251, 146, 60, 0.45)',
+  },
+  completed: {
+    background: 'rgba(34, 197, 94, 0.2)',
+    color: '#86efac',
+    borderColor: 'rgba(74, 222, 128, 0.45)',
+  },
+  cancelled: {
+    background: 'rgba(148, 163, 184, 0.16)',
+    color: '#cbd5e1',
+    borderColor: 'rgba(148, 163, 184, 0.35)',
+  },
 };
 
 function formatDateDDMMYYYY(rawDate) {
@@ -29,8 +51,8 @@ export default function AppointmentCard({
   const pillStyle = STATUS_COLOR_MAP[status] || STATUS_COLOR_MAP.cancelled;
 
   return (
-    <article className="appointment-card">
-      <div className="card-header">
+    <TiltSurface className="appointment-card" intensity={9}>
+      <div className="card-header z-lift-sm">
         <div>
           <span className="appt-no">{appointmentNo}</span>
           <h3 className="doctor-name">{doctorName}</h3>
@@ -43,7 +65,7 @@ export default function AppointmentCard({
         </div>
       </div>
 
-      <dl className="card-meta">
+      <dl className="card-meta z-lift-sm">
         <div>
           <dt>Date</dt>
           <dd>{formatDateDDMMYYYY(date)}</dd>
@@ -63,7 +85,7 @@ export default function AppointmentCard({
       </dl>
 
       {status === 'booked' && (
-        <div className="card-actions">
+        <div className="card-actions z-lift">
           <button
             type="button"
             className="btn-danger"
@@ -73,6 +95,6 @@ export default function AppointmentCard({
           </button>
         </div>
       )}
-    </article>
+    </TiltSurface>
   );
 }
